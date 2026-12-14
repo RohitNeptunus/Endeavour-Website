@@ -16,15 +16,20 @@ endeavour-site/
 ├── first-visit.html            7  Your First Visit
 ├── online-sessions.html        8  Online Sessions (→ "For families & parents" if no online)
 ├── faqs.html                   9  FAQs (+ FAQPage schema)
-├── contact.html               10  Contact & Book (4-field form → WhatsApp)
+├── contact.html               10  Contact (3 ways to book, map, timings)
+├── book.html                   +  Book Appointment: date & slot picker → Google Sheet + emails
 ├── privacy-policy.html        11  Privacy Policy (DPDP Act 2023 draft)
 ├── disclaimer.html            12  Disclaimer + Tele-MANAS 14416
-├── thank-you.html              –  After form (noindex)
+├── thank-you.html              –  Booking ID and WhatsApp copy button (noindex)
 ├── 404.html                    –  Not found (noindex)
 ├── sitemap.xml / robots.txt
+├── booking-backend/
+│   ├── Code.gs                 Google Apps Script: slots, emails, status updates, reminders, optional WhatsApp API
+│   └── SETUP.md                Step-by-step setup for the clinic's Google account
 └── assets/
     ├── css/style.css           All styles; colours in :root at the top
-    ├── js/main.js              Menu, WhatsApp form; phone number in CLINIC {}
+    ├── js/main.js              Menu; phone number in CLINIC {}
+    ├── js/booking.js           Booking form; set API_URL here (empty = demo mode)
     └── img/logo-placeholder.svg  Replace with the real logo file
 ```
 
@@ -61,7 +66,8 @@ Photo slots are striped boxes (`.ph-img`).
   It shows *B.A.M.S. (Mumbai) · M.A. (Clinical Psychology)* only.
   "Clinical Psychologist" generally requires RCI registration, so confirm before adding it.
 - There are no cure claims and no "best doctor" phrasing. Complementary therapies carry a "not a replacement" note.
-- The form collects 4 fields with a consent checkbox and no health details. Nothing is stored; it opens WhatsApp to +91 88799 92413.
+- The booking form asks for name, mobile, optional email, service, date and time, with a consent tick-box and no health details.
+  Bookings are stored only in the clinic's own Google Sheet. See booking-backend/SETUP.md.
 - The Tele-MANAS 14416 crisis line appears in the footer of every page, on Contact, on Disclaimer and on Thank-you.
 - Reviews are placeholders only. Use real Google reviews, with permission.
 

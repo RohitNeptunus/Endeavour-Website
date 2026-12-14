@@ -28,6 +28,7 @@ ICON = {
     "video": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8z"/></svg>',
     "lock": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
     "pin": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+    "cal": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
     "menu": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
 }
 
@@ -54,7 +55,7 @@ def nav_html():
             out.append(f'<div class="has-sub"><a href="counselling.html" aria-haspopup="true">{item[1]} ▾</a><div class="sub">{sub}</div></div>')
         else:
             out.append(f'<a href="{item[0]}">{item[1]}</a>')
-    out.append(f'<a class="btn btn-wa nav-cta" href="{WA_LINK}" target="_blank" rel="noopener">{ICON["wa"]} Book on WhatsApp</a>')
+    out.append(f'<a class="btn btn-primary nav-cta" href="book.html">{ICON["cal"]} Book Appointment</a>')
     return "".join(out)
 
 TIMINGS_SHORT = "10am–1pm &amp; 6pm–9pm · By appointment"
@@ -114,6 +115,7 @@ def layout(slug, title, desc, body, schema=None, noindex=False):
       <li><a href="online-sessions.html">Online Sessions</a></li>
     </ul></div>
     <div><h4>Clinic</h4><ul>
+      <li><a href="book.html">Book Appointment</a></li>
       <li><a href="about.html">About Dr. Jadyar</a></li>
       <li><a href="first-visit.html">Your First Visit</a></li>
       <li><a href="faqs.html">FAQs</a></li>
@@ -139,6 +141,7 @@ def layout(slug, title, desc, body, schema=None, noindex=False):
 </div>
 <div class="ph-legend">Yellow = waiting for client details <button data-hide-ph>Hide</button></div>
 <script src="assets/js/main.js"></script>
+<script src="assets/js/booking.js"></script>
 </body>
 </html>"""
 
@@ -151,19 +154,20 @@ def page_hero(crumb, eyebrow, h1, lead, extra=""):
   {extra}
 </div></section>"""
 
-def cta_band(h="Ready to take the first step?", p="Send a private WhatsApp message or call the clinic. We'll reply to fix a convenient time."):
+def cta_band(h="Ready to take the first step?", p="Book a time online in under a minute, or send a private WhatsApp message."):
     return f"""<section><div class="container"><div class="cta-band">
   <div><h2>{h}</h2><p style="margin:0">{p}</p></div>
   <div class="btn-row" style="margin:0;justify-content:flex-end">
-    <a class="btn btn-wa" href="{WA_LINK}" target="_blank" rel="noopener">{ICON["wa"]} WhatsApp us</a>
-    <a class="btn btn-outline" href="{TEL}">{ICON["call"]} Call {PHONE}</a>
+    <a class="btn btn-wa" href="book.html">{ICON["cal"]} Book appointment</a>
+    <a class="btn btn-outline" href="{WA_LINK}" target="_blank" rel="noopener">{ICON["wa"]} WhatsApp us</a>
   </div>
 </div></div></section>"""
 
 def btns(primary_wa=True):
     return f"""<div class="btn-row">
-  <a class="btn btn-wa" href="{WA_LINK}" target="_blank" rel="noopener">{ICON["wa"]} Book on WhatsApp</a>
-  <a class="btn btn-outline" href="{TEL}">{ICON["call"]} Call the clinic</a>
+  <a class="btn btn-primary" href="book.html">{ICON["cal"]} Book appointment</a>
+  <a class="btn btn-wa" href="{WA_LINK}" target="_blank" rel="noopener">{ICON["wa"]} WhatsApp</a>
+  <a class="btn btn-outline" href="{TEL}">{ICON["call"]} Call</a>
 </div>"""
 
 def card(icon, h, p, link=None, cls=""):
@@ -554,37 +558,25 @@ PAGES["contact.html"] = dict(
     desc="Book an appointment at Endeavour Mind & Body Clinic, Shop No. 4, Vaidya Building, Old Mumbai Road, Charai, Thane (W). WhatsApp or call +91 88799 92413.",
     schema=CLINIC_SCHEMA,
     body=page_hero("Contact", "Book an appointment", "Contact &amp; book",
-        "The quickest way to book is a WhatsApp message. You don't need to explain your concern — just your name and a good time.") + f"""
+        "Book online in under a minute, or reach us on WhatsApp or phone. You don't need to explain your concern to book.") + f"""
 <section class="bg-white"><div class="container split" style="align-items:start">
   <div class="form-card">
-    <h2 style="font-size:1.6rem">Request an appointment</h2>
-    <p class="muted small">This form opens WhatsApp with your message ready to send. Please don't include health details here.</p>
-    <form id="enquiry-form" novalidate>
-      <div class="field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required>
-        <div class="error" id="err-name">Please enter your name.</div></div>
-      <div class="field"><label for="phone">Mobile number</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+91" required>
-        <div class="error" id="err-phone">Please enter a valid mobile number.</div></div>
-      <div class="field"><label for="service">Interested in (optional)</label>
-        <select id="service" name="service">
-          <option value="">Not sure yet</option>
-          <option>Counselling &amp; Psychotherapy</option>
-          <option>Hypnotherapy &amp; NLP</option>
-          <option>Ayurvedic Consultation</option>
-          <option>Holistic Wellness</option>
-          <option>Online session</option>
-        </select></div>
-      <div class="field"><label for="time">Preferred time</label>
-        <select id="time" name="time">
-          <option>Morning (10am–1pm)</option>
-          <option>Evening (6pm–9pm)</option>
-          <option>Any time</option>
-        </select></div>
-      <label class="consent"><input type="checkbox" id="consent" name="consent">
-        <span>I agree that Endeavour Mind &amp; Body Clinic may contact me on WhatsApp or phone about my appointment. I've read the <a href="privacy-policy.html">Privacy Policy</a>.</span></label>
-      <div class="error" id="err-consent" style="margin-top:-.8rem;margin-bottom:1rem">Please tick the consent box to continue.</div>
-      <button class="btn btn-wa" type="submit">{ICON["wa"]} Send on WhatsApp</button>
-      <p class="form-note">Nothing you enter is stored on this website.</p>
-    </form>
+    <h2 style="font-size:1.6rem">Three ways to book</h2>
+    <div class="side-card" style="margin-top:1rem">
+      <h3>1. Book online</h3>
+      <p class="muted">Pick a date and a free time slot. You'll get a booking ID straight away, and an email confirmation if you add your email address.</p>
+      <a class="btn btn-primary" href="book.html">{ICON["cal"]} Book appointment</a>
+    </div>
+    <div class="side-card">
+      <h3>2. WhatsApp</h3>
+      <p class="muted">Send your name and a good time. No need to explain your concern.</p>
+      <a class="btn btn-wa" href="{WA_LINK}" target="_blank" rel="noopener">{ICON["wa"]} WhatsApp {PHONE}</a>
+    </div>
+    <div class="side-card" style="margin-bottom:0">
+      <h3>3. Call</h3>
+      <p class="muted">During clinic hours: 10am–1pm and 6pm–9pm.</p>
+      <a class="btn btn-outline" href="{TEL}">{ICON["call"]} Call {PHONE}</a>
+    </div>
   </div>
   <div>
     <h2 style="font-size:1.6rem">Visit the clinic</h2>
@@ -604,6 +596,80 @@ PAGES["contact.html"] = dict(
 <section style="padding-top:0" class="bg-white"><div class="container"><div class="notice crisis"><strong>In an emergency</strong>, don't wait for a reply. Call <strong>112</strong>, go to the nearest hospital, or call the Tele-MANAS helpline <strong>14416</strong> (free, 24×7).</div></div></section>
 """)
 
+# ------------------------------------------------------------------ BOOK
+SERVICE_OPTS = ["Counselling & Psychotherapy", "Hypnotherapy & NLP", "Ayurvedic Consultation", "Holistic Wellness", "Not sure yet"]
+PAGES["book.html"] = dict(
+    title="Book an Appointment | Endeavour Mind & Body Clinic, Thane (W)",
+    desc="Book an appointment online with Dr. Amey Jadyar at Endeavour Mind & Body Clinic, Charai, Thane (W). Choose a date and time; get confirmation by email and WhatsApp.",
+    schema=None,
+    body=page_hero("Book Appointment", "Online booking", "Book an appointment",
+        "Choose a date and a free time slot. It takes under a minute, and you don't need to share any health details.") + f"""
+<section class="bg-white"><div class="container book-grid">
+  <div class="form-card">
+    <div class="demo-banner" id="demo-banner" hidden><strong>Demo mode:</strong> the booking system isn't connected yet, so nothing is sent or saved. (Set <code>API_URL</code> in assets/js/booking.js.)</div>
+    <form id="booking-form" novalidate>
+      <div class="form-step"><b>1</b> What would you like to book?</div>
+      <div class="field"><label for="b-service">Service</label>
+        <select id="b-service" name="service">{"".join(f'<option>{o.replace("&","&amp;")}</option>' for o in SERVICE_OPTS)}</select></div>
+      <div class="field"><label>Session type</label>
+        <div class="choice-row">
+          <label class="choice"><input type="radio" name="mode" value="At the clinic" checked><span>At the clinic</span></label>
+          <label class="choice"><input type="radio" name="mode" value="Online (video)"><span>Online (video) {ph("if offered")}</span></label>
+        </div></div>
+
+      <div class="form-step"><b>2</b> Choose a date and time</div>
+      <div class="field"><label for="b-date">Date</label><input type="date" id="b-date" name="date" required>
+        <div class="error" id="e-date">Please choose a date.</div></div>
+      <div id="slot-box" aria-live="polite"></div>
+      <div id="slot-msg">Pick a date to see available times.</div>
+      <div class="error" id="e-time">Please choose a time slot.</div>
+
+      <div class="form-step"><b>3</b> Your details</div>
+      <div class="field-row">
+        <div class="field"><label for="b-name">Full name</label><input id="b-name" name="name" autocomplete="name" required>
+          <div class="error" id="e-name">Please enter your name.</div></div>
+        <div class="field"><label for="b-mobile">Mobile (WhatsApp)</label><input id="b-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit number" required>
+          <div class="error" id="e-mobile">Please enter a valid 10-digit mobile number.</div></div>
+      </div>
+      <div class="field"><label for="b-email">Email <span class="opt">(optional — for your email confirmation)</span></label><input id="b-email" name="email" type="email" autocomplete="email">
+        <div class="error" id="e-email">Please enter a valid email address.</div></div>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="consent"><input type="checkbox" id="b-consent">
+        <span>I agree that Endeavour Mind &amp; Body Clinic may store these details and contact me by WhatsApp, phone or email about my appointment. I've read the <a href="privacy-policy.html">Privacy Policy</a>.</span></label>
+      <div class="error" id="e-consent" style="margin-top:-.8rem;margin-bottom:1rem">Please tick the consent box to continue.</div>
+      <button class="btn btn-primary" id="b-submit" type="submit">Confirm booking request</button>
+      <div id="form-msg" role="alert"></div>
+      <p class="form-note">Please don't include health details. You can share those privately at your session.</p>
+    </form>
+  </div>
+  <aside>
+    <div class="side-card">
+      <h3>What happens next</h3>
+      <ol>
+        <li>You get a <strong>booking ID</strong> on screen straight away.</li>
+        <li>If you gave an email, a <strong>confirmation email</strong> arrives within a minute.</li>
+        <li>The clinic is notified and <strong>confirms on WhatsApp</strong> {ph("within a few hours")} during clinic hours.</li>
+        <li>You get a <strong>reminder</strong> the evening before.</li>
+      </ol>
+    </div>
+    <div class="side-card">
+      <h3>Clinic timings</h3>
+      <table class="timings">
+        <tr><td>Morning</td><td>10:00 am – 1:00 pm</td></tr>
+        <tr><td>Evening</td><td>6:00 pm – 9:00 pm</td></tr>
+        <tr><td>Days</td><td>{ph("Mon–Sat")}</td></tr>
+      </table>
+    </div>
+    <div class="side-card">
+      <h3>Prefer to talk?</h3>
+      <p class="muted">WhatsApp or call us and we'll book it for you.</p>
+      <div class="btn-row" style="margin-top:.6rem"><a class="btn btn-wa" href="{WA_LINK}" target="_blank" rel="noopener">{ICON["wa"]} WhatsApp</a><a class="btn btn-outline" href="{TEL}">{ICON["call"]} Call</a></div>
+    </div>
+    <div class="notice crisis">Online booking is not for emergencies. If you are in crisis, call <strong>Tele-MANAS 14416</strong> or <strong>112</strong>.</div>
+  </aside>
+</div></section>
+""")
+
 # ------------------------------------------------------------------ PRIVACY
 PAGES["privacy-policy.html"] = dict(
     title="Privacy Policy | Endeavour Mind & Body Clinic",
@@ -617,19 +683,19 @@ PAGES["privacy-policy.html"] = dict(
   <p>Endeavour Mind &amp; Body Clinic ("the clinic", "we"), Shop No. 4, Vaidya Building, Old Mumbai Road, Charai, Thane (W) 400601, run by Dr. Amey Jadyar, is responsible for your personal data under the Digital Personal Data Protection Act, 2023.</p>
   <h2>What we collect</h2>
   <ul>
-    <li><strong>Enquiry form:</strong> your name, mobile number, the service you're interested in and preferred time. The form opens WhatsApp — the website itself does not store these details.</li>
+    <li><strong>Booking form:</strong> your name, mobile number, email address (optional), the service, session type, and the date and time you choose. These are saved in a secure Google Sheet in the clinic's own Google account and used to send you booking emails.</li>
     <li><strong>WhatsApp and phone:</strong> messages and call details you send us, to arrange your appointment.</li>
     <li><strong>Website analytics:</strong> anonymous usage data (pages visited, device type, general location) through Google Analytics, to improve the website.</li>
   </ul>
   <p>We do not ask for health details through this website. Please don't send them through the form.</p>
   <h2>Why we use it</h2>
-  <p>Only to respond to your enquiry, arrange and remind you about appointments, and improve the website. We never sell your data or use it for unrelated marketing.</p>
+  <p>Only to respond to your enquiry, confirm and remind you about appointments (by email and WhatsApp), and improve the website. We never sell your data or use it for unrelated marketing.</p>
   <h2>Consent</h2>
   <p>By ticking the consent box on the form, you agree to be contacted about your appointment. You can withdraw consent at any time by messaging us.</p>
   <h2>How long we keep it</h2>
-  <p>Enquiry messages are kept for {ph("__ months")} and then deleted, unless you become a patient. Clinical records are kept as required by medical regulations.</p>
+  <p>Booking details and enquiry messages are kept for {ph("__ months")} and then deleted, unless you become a patient. Clinical records are kept as required by medical regulations.</p>
   <h2>Who we share it with</h2>
-  <p>We use WhatsApp (Meta), Google (Analytics, Maps) and our website host {ph("(hosting provider)")} to run this website. Each has its own privacy policy. We don't share your data with anyone else unless the law requires it.</p>
+  <p>We use Google (Sheets and Gmail for bookings, Analytics, Maps), WhatsApp (Meta) and our website host {ph("(hosting provider)")} to run this website. Each has its own privacy policy. We don't share your data with anyone else unless the law requires it.</p>
   <h2>Your rights</h2>
   <p>You can ask to see, correct or delete the personal data we hold about you, or raise a concern. Contact: {ph("Grievance contact name")}, <a href="mailto:care@endeavourmindbody.in">{ph("care@endeavourmindbody.in")}</a>, {PHONE}. We will reply within {ph("__ days")}.</p>
   <h2>Cookies</h2>
@@ -665,13 +731,26 @@ PAGES["disclaimer.html"] = dict(
 
 # ------------------------------------------------------------------ THANK YOU / 404
 PAGES["thank-you.html"] = dict(
-    title="Thank you | Endeavour Mind & Body Clinic", desc="Thank you for your enquiry.", schema=None, noindex=True,
+    title="Booking received | Endeavour Mind & Body Clinic", desc="Thank you for your booking.", schema=None, noindex=True,
     body=f"""<section class="hero"><div class="container center" style="max-width:680px">
-  <span class="eyebrow">Message ready</span>
-  <h1>Thank you for reaching out.</h1>
-  <p class="lead">WhatsApp should have opened with your message. Please press <strong>Send</strong> there. We usually reply within {ph("a few hours")} during clinic hours.</p>
-  <p class="muted">If WhatsApp didn't open, message us directly on <a href="{WA_LINK}">{PHONE}</a> or call the clinic.</p>
-  <div class="btn-row" style="justify-content:center"><a class="btn btn-primary" href="first-visit.html">What to expect at your first visit</a><a class="btn btn-outline" href="index.html">Back to home</a></div>
+  <div id="booking-summary" hidden>
+    <span class="eyebrow">Booking request received</span>
+    <h1>Thank you. We've got your request.</h1>
+    <dl class="summary">
+      <dt>Booking ID</dt><dd id="s-id"></dd>
+      <dt>Requested time</dt><dd id="s-when"></dd>
+      <dt>Where</dt><dd style="font-size:1rem">Shop No. 4, Vaidya Building, Old Mumbai Road, Charai, Thane (W)</dd>
+    </dl>
+    <p class="lead" style="margin-inline:auto">The clinic will confirm your appointment on WhatsApp {ph("within a few hours")} during clinic hours.<span id="s-email"> A confirmation email is on its way to you, so please check your spam folder too.</span></p>
+    <p class="muted">Want a copy in your WhatsApp? Send your booking ID to the clinic:</p>
+    <div class="btn-row" style="justify-content:center"><a class="btn btn-wa" id="s-wa" href="{WA_LINK}" target="_blank" rel="noopener">{ICON["wa"]} Send booking ID on WhatsApp</a><a class="btn btn-outline" href="first-visit.html">What to expect at your first visit</a></div>
+  </div>
+  <div id="generic-thanks">
+    <span class="eyebrow">Thank you</span>
+    <h1>Thank you for reaching out.</h1>
+    <p class="lead" style="margin-inline:auto">We'll get back to you {ph("within a few hours")} during clinic hours.</p>
+    <div class="btn-row" style="justify-content:center"><a class="btn btn-primary" href="first-visit.html">What to expect at your first visit</a><a class="btn btn-outline" href="index.html">Back to home</a></div>
+  </div>
   <div class="notice crisis" style="text-align:left;margin-top:2.5rem">If you need urgent help, call Tele-MANAS <strong>14416</strong> or <strong>112</strong>.</div>
 </div></section>""")
 
@@ -680,7 +759,7 @@ PAGES["404.html"] = dict(
     body=f"""<section class="hero"><div class="container center" style="max-width:640px">
   <span class="eyebrow">404</span><h1>We couldn't find that page.</h1>
   <p class="lead">It may have moved. Try one of these instead:</p>
-  <div class="btn-row" style="justify-content:center"><a class="btn btn-primary" href="index.html">Home</a><a class="btn btn-outline" href="contact.html">Contact &amp; book</a><a class="btn btn-outline" href="faqs.html">FAQs</a></div>
+  <div class="btn-row" style="justify-content:center"><a class="btn btn-primary" href="index.html">Home</a><a class="btn btn-outline" href="book.html">Book appointment</a><a class="btn btn-outline" href="faqs.html">FAQs</a></div>
 </div></section>""")
 
 # ------------------------------------------------------------------ WRITE
